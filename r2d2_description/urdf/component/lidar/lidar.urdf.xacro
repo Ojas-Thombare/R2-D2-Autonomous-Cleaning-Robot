@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="lidar" params="parent">
+    
+    <!-- Lidar Link -->
+    <link name="lidar_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://r2d2_description/meshes/visual/lidar/lidar.dae"/>
+        </geometry>
+      </visual>
+
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://r2d2_description/meshes/collision/lidar/lidar.stl"/>
+        </geometry>
+      </collision>
+
+      <xacro:cylinder_inertia m="${lidar_mass}" r="0.03" h="0.04"/>
+    </link>
+
+    <!-- Lidar Joint -->
+    <joint name="lidar_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="lidar_link"/>
+      <xacro:lidar_origin/>
+    </joint>
+
+  </xacro:macro>
+
+</robot>

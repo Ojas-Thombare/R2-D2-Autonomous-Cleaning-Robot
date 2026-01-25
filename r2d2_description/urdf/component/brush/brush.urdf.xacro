@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="brush" params="prefix parent">
+    
+    <!-- Brush Link -->
+    <link name="${prefix}_brush_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://r2d2_description/meshes/visual/brush/brush_${prefix}.dae"/>
+        </geometry>
+      </visual>
+
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://r2d2_description/meshes/collision/brush/brush_${prefix}.stl"/>
+        </geometry>
+      </collision>
+
+      <xacro:cylinder_inertia m="${brush_mass}" r="${brush_radius}" h="0.01"/>
+    </link>
+
+    <!-- Brush Joint -->
+    <joint name="${prefix}_brush_joint" type="continuous">
+      <parent link="${parent}"/>
+      <child link="${prefix}_brush_link"/>
+      <xacro:brush_origin prefix="${prefix}"/>
+      <axis xyz="0 0 1"/>
+    </joint>
+
+  </xacro:macro>
+
+</robot>

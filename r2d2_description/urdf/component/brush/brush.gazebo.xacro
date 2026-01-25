@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Brush Gazebo properties -->
+  <gazebo reference="left_brush_link">
+    <material>
+      <ambient>0.3 0.3 0.3 1</ambient>
+      <diffuse>0.3 0.3 0.3 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+    </material>
+  </gazebo>
+
+  <gazebo reference="right_brush_link">
+    <material>
+      <ambient>0.3 0.3 0.3 1</ambient>
+      <diffuse>0.3 0.3 0.3 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+    </material>
+  </gazebo>
+
+  <!-- Brush Motor Plugin - Rotates brushes continuously when robot moves -->
+  <gazebo>
+    <plugin filename="libgz-sim-joint-controller-system.so" name="gz::sim::systems::JointController">
+      <joint_name>left_brush_joint</joint_name>
+      <use_velocity_commands>true</use_velocity_commands>
+      <initial_velocity>5.0</initial_velocity>  <!-- 5 rad/s rotation speed -->
+    </plugin>
+  </gazebo>
+
+  <gazebo>
+    <plugin filename="libgz-sim-joint-controller-system.so" name="gz::sim::systems::JointController">
+      <joint_name>right_brush_joint</joint_name>
+      <use_velocity_commands>true</use_velocity_commands>
+      <initial_velocity>5.0</initial_velocity>  <!-- 5 rad/s rotation speed -->
+    </plugin>
+  </gazebo>
+
+</robot>

@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Include component Gazebo files -->
+  <xacro:include filename="$(find r2d2_description)/urdf/component/base/base.gazebo.xacro"/>
+  <xacro:include filename="$(find r2d2_description)/urdf/component/wheel/wheel.gazebo.xacro"/>
+  <xacro:include filename="$(find r2d2_description)/urdf/component/brush/brush.gazebo.xacro"/>
+  <xacro:include filename="$(find r2d2_description)/urdf/component/camera/camera.gazebo.xacro"/>
+  <xacro:include filename="$(find r2d2_description)/urdf/component/lidar/lidar.gazebo.xacro"/>
+  <xacro:include filename="$(find r2d2_description)/urdf/component/ultrasonic/ultrasonic.gazebo.xacro"/>
+  <xacro:include filename="$(find r2d2_description)/urdf/component/free_wheel/free_wheel.gazebo.xacro"/>
+  <xacro:include filename="$(find r2d2_description)/urdf/component/imu/imu.gazebo.xacro"/>
+
+  <!-- Call IMU Gazebo plugin -->
+  <xacro:imu_gazebo prefix="base"/>
+
+</robot>

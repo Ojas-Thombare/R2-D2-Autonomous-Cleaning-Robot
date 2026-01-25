@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="free_wheel" params="parent">
+    
+    <!-- Free Wheel Body Link -->
+    <link name="free_wheel_body_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://r2d2_description/meshes/visual/free_wheel/free_wheel_body.dae"/>
+        </geometry>
+      </visual>
+
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://r2d2_description/meshes/collision/free_wheel/free_wheel_body.stl"/>
+        </geometry>
+      </collision>
+
+      <xacro:box_inertia m="0.1" l="0.03" w="0.03" h="0.02"/>
+    </link>
+
+    <!-- Free Wheel Body Joint -->
+    <joint name="free_wheel_body_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="free_wheel_body_link"/>
+      <xacro:free_wheel_origin/>
+    </joint>
+
+    <!-- Free Wheel Link -->
+    <link name="free_wheel_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://r2d2_description/meshes/visual/free_wheel/free_wheel.dae"/>
+        </geometry>
+      </visual>
+
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://r2d2_description/meshes/collision/free_wheel/free_wheel.stl"/>
+        </geometry>
+      </collision>
+
+      <xacro:sphere_inertia m="${free_wheel_mass}" r="${free_wheel_radius}"/>
+    </link>
+
+    <!-- Free Wheel Joint -->
+    <joint name="free_wheel_joint" type="fixed">
+      <parent link="free_wheel_body_link"/>
+      <child link="free_wheel_link"/>
+      <origin xyz="0 0 -0.001" rpy="0 0 0"/>
+    </joint>
+
+  </xacro:macro>
+
+</robot>

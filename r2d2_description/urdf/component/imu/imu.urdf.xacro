@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- IMU sensor macro -->
+    <xacro:macro name="imu_sensor" params="prefix parent_link *origin">
+        
+        <!-- IMU Link -->
+        <link name="${prefix}_imu_link">
+            <!-- Visual - Blender model with original colors -->
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://r2d2_description/meshes/visual/imu/imu.dae" 
+                          scale="1.0 1.0 1.0"/>
+                </geometry>
+            </visual>
+            
+            <!-- Collision - Optimized STL -->
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://r2d2_description/meshes/collision/imu/imu.stl" 
+                          scale="1.0 1.0 1.0"/>
+                </geometry>
+            </collision>
+            
+            <!-- Inertial - Very light -->
+            <inertial>
+                <mass value="0.005"/>  <!-- 5 grams -->
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <inertia ixx="5e-7" ixy="0" ixz="0" 
+                         iyy="5e-7" iyz="0" 
+                         izz="5e-7"/>
+            </inertial>
+        </link>
+        
+        <!-- IMU Joint -->
+        <joint name="${prefix}_imu_joint" type="fixed">
+            <parent link="${parent_link}"/>
+            <child link="${prefix}_imu_link"/>
+            <xacro:insert_block name="origin"/>
+        </joint>
+        
+    </xacro:macro>
+
+</robot>

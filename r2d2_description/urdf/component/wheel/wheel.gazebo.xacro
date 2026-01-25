@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Differential drive controller -->
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>0.324</wheel_separation>
+      <wheel_radius>0.033</wheel_radius>
+      <odom_publish_frequency>50.0</odom_publish_frequency>
+      <max_linear_acceleration>2.0</max_linear_acceleration>
+      <max_angular_acceleration>10.0</max_angular_acceleration>
+      <min_linear_velocity>-1.0</min_linear_velocity>
+      <max_linear_velocity>1.0</max_linear_velocity>
+      <min_angular_velocity>-4.0</min_angular_velocity>
+      <max_angular_velocity>4.0</max_angular_velocity>
+      <topic>cmd_vel</topic>
+      <odom_topic>odom_wheel</odom_topic>
+      <frame_id>odom_wheel</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+      <publish_odom>false</publish_odom>
+      <publish_odom_tf>false</publish_odom_tf>
+      <publish_wheel_tf>false</publish_wheel_tf>
+    </plugin>
+  </gazebo>
+
+  <!-- Joint State Publisher -->
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <joint_name>left_wheel_joint</joint_name>
+      <joint_name>right_wheel_joint</joint_name>
+      <joint_name>left_brush_joint</joint_name>
+      <joint_name>right_brush_joint</joint_name>
+    </plugin>
+  </gazebo>
+
+  <!-- Wheel Gazebo properties -->
+  <gazebo reference="left_wheel_link">
+    <material>
+      <ambient>0.2 0.2 0.2 1</ambient>
+      <diffuse>0.2 0.2 0.2 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+    </material>
+    <mu1>200.0</mu1>
+    <mu2>200.0</mu2>
+    <kp>1000000.0</kp>
+    <kd>100.0</kd>
+    <fdir1>1 0 0</fdir1>
+  </gazebo>
+
+  <gazebo reference="right_wheel_link">
+    <material>
+      <ambient>0.2 0.2 0.2 1</ambient>
+      <diffuse>0.2 0.2 0.2 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+    </material>
+    <mu1>200.0</mu1>
+    <mu2>200.0</mu2>
+    <kp>1000000.0</kp>
+    <kd>100.0</kd>
+    <fdir1>1 0 0</fdir1>
+  </gazebo>
+
+</robot>

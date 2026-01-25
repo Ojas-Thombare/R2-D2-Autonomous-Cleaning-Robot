@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Free Wheel Gazebo properties -->
+  <gazebo reference="free_wheel_link">
+    <material>
+      <ambient>0.3 0.3 0.3 1</ambient>
+      <diffuse>0.3 0.3 0.3 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+    </material>
+    <mu1>0.01</mu1>
+    <mu2>0.01</mu2>
+  </gazebo>
+
+  <gazebo reference="free_wheel_body_link">
+    <material>
+      <ambient>0.3 0.3 0.3 1</ambient>
+      <diffuse>0.3 0.3 0.3 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+    </material>
+  </gazebo>
+
+</robot>

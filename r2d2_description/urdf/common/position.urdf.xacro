@@ -1,0 +1,108 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Default origin -->
+  <xacro:property name="origin_zero">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:property>
+
+  <!-- Wheel Positioning Options -->
+  <xacro:property name="wheel_offset_x" value="0.065"/>
+  <xacro:property name="wheel_offset_y" value="0.162"/>
+  <xacro:property name="wheel_offset_z" value="-0.020"/>
+
+  <!-- Brush Positioning Options -->
+  <xacro:property name="brush_x" value="0.19"/>
+  <xacro:property name="brush_y" value="0.165"/>
+  <xacro:property name="brush_z" value="-0.04"/>
+  <xacro:property name="brush_roll" value="0"/>
+  <xacro:property name="brush_pitch" value="0"/>
+  <xacro:property name="brush_yaw" value="0"/>
+
+  <!-- Brush Origin Macro -->
+  <xacro:macro name="brush_origin" params="prefix">
+    <xacro:if value="${prefix == 'left'}">
+      <origin xyz="${brush_x} ${brush_y} ${brush_z}" rpy="${brush_roll} ${brush_pitch} ${brush_yaw}"/>
+    </xacro:if>
+    <xacro:if value="${prefix == 'right'}">
+      <origin xyz="${brush_x} ${-brush_y} ${brush_z}" rpy="${brush_roll} ${brush_pitch} ${brush_yaw}"/>
+    </xacro:if>
+  </xacro:macro>
+
+  <!-- Camera Positioning Options -->
+  <xacro:property name="camera_x" value="0.325"/>
+  <xacro:property name="camera_y" value="0.0"/>
+  <xacro:property name="camera_z" value="0.001"/>
+  <xacro:property name="camera_roll" value="0"/>
+  <xacro:property name="camera_pitch" value="0"/>
+  <xacro:property name="camera_yaw" value="0"/>
+
+  <!-- Camera Origin Macro -->
+  <xacro:macro name="camera_origin">
+    <origin xyz="${camera_x} ${camera_y} ${camera_z}" rpy="${camera_roll} ${camera_pitch} ${camera_yaw}"/>
+  </xacro:macro>
+
+  <!-- Lidar Positioning Options -->
+  <xacro:property name="lidar_x" value="0.142"/>
+  <xacro:property name="lidar_y" value="0.0"/>
+  <xacro:property name="lidar_z" value="0.0365"/>
+  <xacro:property name="lidar_roll" value="0"/>
+  <xacro:property name="lidar_pitch" value="0.00872665"/>
+  <xacro:property name="lidar_yaw" value="0"/>
+
+  <!-- Lidar Origin Macro -->
+  <xacro:macro name="lidar_origin">
+    <origin xyz="${lidar_x} ${lidar_y} ${lidar_z}" rpy="${lidar_roll} ${lidar_pitch} ${lidar_yaw}"/>
+  </xacro:macro>
+
+  <!-- Ultrasonic Positioning Options -->
+  <!-- Easy configuration for ultrasonic sensor mounting -->
+  <!-- Forward/Back (X): Position along the front-back axis -->
+  <!-- Left/Right (Y): Distance from center line -->
+  <!-- Up/Down (Z): Height above base_link -->
+  <!-- Yaw angle: Direction the sensor is pointing (±45° = angled outward) -->
+
+  <xacro:property name="ultrasonic_x" value="0.268"/>      <!-- 26.8cm forward from base center -->
+  <xacro:property name="ultrasonic_y" value="0.158"/>      <!-- 15.8cm left/right from center -->
+  <xacro:property name="ultrasonic_z" value="0.008"/>      <!-- 0.8cm above base_link -->
+  <xacro:property name="ultrasonic_roll" value="0"/>
+  <xacro:property name="ultrasonic_pitch" value="0"/>
+  <xacro:property name="ultrasonic_yaw" value="${pi/4}"/> <!-- 45 degrees outward angle -->
+
+  <!-- Ultrasonic Origin Macro -->
+  <xacro:macro name="ultrasonic_origin" params="prefix">
+    <xacro:if value="${prefix == 'left'}">
+      <origin xyz="${ultrasonic_x} ${ultrasonic_y} ${ultrasonic_z}" rpy="${ultrasonic_roll} ${ultrasonic_pitch} ${ultrasonic_yaw}"/>
+    </xacro:if>
+    <xacro:if value="${prefix == 'right'}">
+      <origin xyz="${ultrasonic_x} ${-ultrasonic_y} ${ultrasonic_z}" rpy="${ultrasonic_roll} ${ultrasonic_pitch} ${-ultrasonic_yaw}"/>
+    </xacro:if>
+  </xacro:macro>
+
+  <!-- Free Wheel Positioning Options -->
+  <xacro:property name="free_wheel_x" value="0.24"/>
+  <xacro:property name="free_wheel_y" value="0.0"/>
+  <xacro:property name="free_wheel_z" value="-0.045"/>
+  <xacro:property name="free_wheel_roll" value="0"/>
+  <xacro:property name="free_wheel_pitch" value="0"/>
+  <xacro:property name="free_wheel_yaw" value="0"/>
+
+  <!-- Free Wheel Origin Macro -->
+  <xacro:macro name="free_wheel_origin">
+    <origin xyz="${free_wheel_x} ${free_wheel_y} ${free_wheel_z}" rpy="${free_wheel_roll} ${free_wheel_pitch} ${free_wheel_yaw}"/>
+  </xacro:macro>
+
+  <!-- IMU Positioning Options -->
+  <xacro:property name="imu_x" value="0.0"/>       <!-- Center of robot -->
+  <xacro:property name="imu_y" value="0.0"/>       <!-- Center -->
+  <xacro:property name="imu_z" value="0.015"/>     <!-- Slightly above base -->
+  <xacro:property name="imu_roll" value="0"/>
+  <xacro:property name="imu_pitch" value="0"/>
+  <xacro:property name="imu_yaw" value="0"/>
+
+  <!-- IMU Origin Macro -->
+  <xacro:macro name="imu_origin">
+    <origin xyz="${imu_x} ${imu_y} ${imu_z}" rpy="${imu_roll} ${imu_pitch} ${imu_yaw}"/>
+  </xacro:macro>
+
+</robot>

@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<robot name="R2-D2" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Include common macros -->
+  <xacro:include filename="$(find r2d2_description)/urdf/common/properties.urdf.xacro"/>
+  <xacro:include filename="$(find r2d2_description)/urdf/common/inertia_macro.urdf.xacro"/>
+  <xacro:include filename="$(find r2d2_description)/urdf/common/position.urdf.xacro"/>
+  <xacro:include filename="$(find r2d2_description)/urdf/common/Material.urdf.xacro"/>
+
+  <!-- Include component macros -->
+  <xacro:include filename="$(find r2d2_description)/urdf/component/base/base.urdf.xacro"/>
+  <xacro:include filename="$(find r2d2_description)/urdf/component/wheel/wheel.urdf.xacro"/>
+  <xacro:include filename="$(find r2d2_description)/urdf/component/brush/brush.urdf.xacro"/>
+  <xacro:include filename="$(find r2d2_description)/urdf/component/camera/camera.urdf.xacro"/>
+  <xacro:include filename="$(find r2d2_description)/urdf/component/lidar/lidar.urdf.xacro"/>
+  <xacro:include filename="$(find r2d2_description)/urdf/component/ultrasonic/ultrasonic.urdf.xacro"/>
+  <xacro:include filename="$(find r2d2_description)/urdf/component/free_wheel/free_wheel.urdf.xacro"/>
+  <xacro:include filename="$(find r2d2_description)/urdf/component/imu/imu.urdf.xacro"/>
+
+  <!-- Include Gazebo plugins -->
+  <xacro:include filename="$(find r2d2_description)/urdf/cleaner_robot.gazebo.xacro"/>
+
+  <!-- Base Link -->
+  <link name="base_footprint"/>
+
+  <!-- Base -->
+  <xacro:base parent="base_footprint"/>
+
+  <!-- Wheels -->
+  <xacro:wheel prefix="left" parent="base_link"/>
+  <xacro:wheel prefix="right" parent="base_link"/>
+
+  <!-- Brushes -->
+  <xacro:brush prefix="left" parent="base_link"/>
+  <xacro:brush prefix="right" parent="base_link"/>
+
+  <!-- Camera -->
+  <xacro:camera parent="base_link"/>
+
+  <!-- Lidar -->
+  <xacro:lidar parent="base_link"/>
+
+  <!-- Ultrasonic Sensors -->
+  <xacro:ultrasonic prefix="left" parent="base_link"/>
+  <xacro:ultrasonic prefix="right" parent="base_link"/>
+
+  <!-- Free Wheel -->
+  <xacro:free_wheel parent="base_link"/>
+
+  <!-- IMU Sensor -->
+  <xacro:imu_sensor prefix="base" parent_link="base_link">
+    <xacro:imu_origin/>
+  </xacro:imu_sensor>
+
+</robot>
