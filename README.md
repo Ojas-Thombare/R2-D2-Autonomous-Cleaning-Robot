@@ -72,7 +72,13 @@ ros2 launch r2d2_navigation navigation.launch.py
 ### 4. Auto Mapping (Frontier Exploration)
 The robot explores the unknown house **by itself** until the map is complete.
 ```bash
+# 1. Launch Complete Autonomy Stack
 ros2 launch r2d2_autonomy autonomy.launch.py
+
+# OR (If simulation is already running)
+
+# 2. Run Frontier Explorer Node
+ros2 run r2d2_autonomy frontier_explorer
 ```
 <img src="media/auto_mapping.gif" width="100%" alt="Auto Mapping">
 
