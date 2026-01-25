@@ -1,236 +1,181 @@
-# R2-D2 Autonomous Cleaning Robot
+# R2-D2 Autonomous Cleaning & Exploration Robot
+
+![ROS 2](https://img.shields.io/badge/ROS2-Jazzy-22314E?style=for-the-badge&logo=ros&logoColor=white)
+![Gazebo](https://img.shields.io/badge/Gazebo-Harmonic-FF6D00?style=for-the-badge&logo=gazebo&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![License](https://img.shields.io/badge/License-Apache%202.0-green?style=for-the-badge)
+
+A robust **ROS 2** autonomous mobile robot framework capable of self-exploration (**Mapping**) and complete floor coverage (**Cleaning**) using Gazebo and the Nav2 stack.
+
+---
+
+## 📸 Demo
 
 <p align="center">
-  <img src="media/gazebo.png" alt="R2-D2 in Gazebo" width="45%">
-  <img src="media/rviz.png" alt="R2-D2 in RViz" width="45%">
+  <img src="media/gazebo.png" alt="Gazebo Simulation" width="48%">
+  &nbsp; &nbsp;
+  <img src="media/navigation.png" alt="RViz Visualization" width="48%">
+</p>
+<p align="center">
+  <em>Left: Realistic Home Environment in Gazebo | Right: Real-time Navigation & Mapping in RViz</em>
 </p>
 
-R2-D2 is an advanced differential drive cleaning robot designed for autonomous navigation, SLAM mapping, localization, and intelligent path planning. Built on ROS 2 Jazzy with Gazebo Harmonic simulation, this robot features lidar-based SLAM, real-time obstacle avoidance, and full Nav2 integration for autonomous operation in complex indoor environments.
+### 🎥 Video Showcases
+| **Auto Mapping (Frontier Exploration)** | **Auto Cleaning (Coming Soon)** |
+|:---:|:---:|
+| <img src="media/auto_mapping.gif" width="100%"> | *Stay tuned for the coverage demo!* |
+| *Robot autonomously discovers the map* | *Systematic room-by-room cleaning* |
 
-## 🌟 Features
+### 🖼️ System Views
+| **SLAM Mapping Process** | **Full RViz Visualization** |
+|:---:|:---:|
+| <img src="media/mapping.png" width="100%"> | <img src="media/rviz.png" width="100%"> |
+| *Real-time map generation using SLAM Toolbox* | *Comprehensive sensor & state visualization* |
 
-- **Autonomous Navigation**: Full Nav2 stack integration with dynamic obstacle avoidance
-- **SLAM Mapping**: Real-time map building using SLAM Toolbox
-- **AMCL Localization**: Adaptive Monte Carlo Localization for precise pose estimation
-- **Frontier Exploration**: Autonomous exploration of unknown environments
-- **Coverage Planning**: Systematic area cleaning with boustrophedon path planning
-- **Sensor Suite**: 360° lidar (100 Hz), RGB camera, IMU, and ultrasonic sensors
-- **Cleaning Mechanism**: Dual rotating brushes for floor cleaning
-- **High Performance**: 1.0 m/s max speed, optimized for fast navigation
-- **Gazebo Simulation**: Realistic home environment with furniture and obstacles
+---
 
-## 📦 Packages
+## 📑 Table of Contents
+- [Features](#-features)
+- [Architecture](#-architecture)
+- [Prerequisites](#-prerequisites)
+- [Installation](#-installation)
+- [Usage Guide](#-usage-guide)
+  - [Auto Mapping](#1-auto-mapping-exploration)
+  - [Auto Cleaning](#2-auto-cleaning-coverage)
+  - [Manual Control](#3-manual-control)
+- [Project Structure](#-project-structure)
+- [Robot Specs](#-robot-specification)
 
-### r2d2_description
-Robot URDF/Xacro model with complete sensor suite and visual meshes.
-- Differential drive base with caster wheel
-- 360° lidar sensor (100 Hz update rate)
-- RGB camera with image bridge
-- IMU sensor for orientation
-- Dual cleaning brushes
-- Ultrasonic sensors for close-range detection
+---
 
-### r2d2_gazebo
-Gazebo Harmonic simulation environment with home world.
-- Custom home world with kitchen, bedroom, and living room
-- Furniture models (sofa, bed, tables, cabinets, etc.)
-- Gazebo bridge for sensor data and robot control
-- RViz integration for visualization
+## 🚀 Features
 
-### r2d2_navigation
-Complete Nav2 navigation stack with optimized parameters.
-- **Mapping**: SLAM Toolbox for real-time map building
-- **Localization**: AMCL for robot pose estimation
-- **Navigation**: Nav2 with DWB controller and obstacle avoidance
-- **EKF**: Sensor fusion for improved odometry
+*   **🔍 Autonomous Exploration**: Uses frontier-based path planning to automatically discover and map unknown environments.
+*   **🧹 Intelligent Coverage**: Segments the map into rooms and generates "Zigzag" (Boustrophedon) paths for 100% floor cleaning.
+*   **🗺️ SLAM Mapping**: Real-time simultaneous localization and mapping using `slam_toolbox`.
+*   **🧭 Advanced Navigation**: Full integration with the **Nav2** stack, including `amcl` and specialized behavior trees.
+*   **👀 Perception**: Synthetic sensor suite including **Lidar (100Hz)**, **Camera**, and **IMU**.
+*   **🎮 Simulation**: Realistic physics and world modeling in **Gazebo Harmonic**.
 
-### r2d2_autonomy
-Autonomous behaviors for exploration and cleaning.
-- **Frontier Explorer**: Autonomous exploration of unknown areas
-- **Coverage Planner**: Boustrophedon pattern for complete area coverage
-- **Grid Utils**: Grid-based planning utilities
+---
 
-## 🛠️ Requirements
+## 🏗 Architecture
 
-- **ROS 2**: Jazzy Jalisco
-- **Gazebo**: Harmonic
-- **Operating System**: Ubuntu 24.04
-- **Dependencies**:
-  - `ros-jazzy-navigation2`
-  - `ros-jazzy-nav2-bringup`
-  - `ros-jazzy-slam-toolbox`
-  - `ros-jazzy-ros-gz-sim`
-  - `ros-jazzy-ros-gz-bridge`
-  - `ros-jazzy-robot-localization`
-  - `ros-jazzy-interactive-marker-twist-server`
-  - `ros-jazzy-rviz2`
-  - `python3-numpy`
-  - `python3-opencv`
+The project is modularized into four key packages:
+
+| Package | Description |
+| :--- | :--- |
+| **`r2d2_autonomy`** | **The Brains.** Contains the logic for Frontier Exploration and Coverage Planning. |
+| **`r2d2_navigation`** | **The Legs.** Configures the Nav2 stack, SLAM, and costmaps. |
+| **`r2d2_description`** | **The Body.** URDF models, meshes, and sensor plugins. |
+| **`r2d2_gazebo`** | **The World.** Simulation environments and world files. |
+
+---
+
+## 🛠 Prerequisites
+
+Ensure you have the following installed on your Ubuntu 24.04 system:
+
+*   **ROS 2 PI (Jazzy Jalisco)**
+*   **Gazebo Harmonic**
+*   **Nav2 Stack**: `sudo apt install ros-jazzy-navigation2 ros-jazzy-nav2-bringup`
+*   **SLAM Toolbox**: `sudo apt install ros-jazzy-slam-toolbox`
+*   **OpenCV**: `sudo apt install python3-opencv`
+
+---
 
 ## 📥 Installation
 
+1.  **Create a Workspace**
+    ```bash
+    mkdir -p ~/dev_ws/src
+    cd ~/dev_ws/src
+    ```
+
+2.  **Clone the Repository**
+    ```bash
+    git clone <your-repo-url>
+    ```
+
+3.  **Install Dependencies**
+    ```bash
+    cd ~/dev_ws
+    rosdep install --from-paths src --ignore-src -r -y
+    ```
+
+4.  **Build the Project**
+    ```bash
+    colcon build --packages-select r2d2_description r2d2_gazebo r2d2_navigation r2d2_autonomy
+    ```
+
+5.  **Source the Environment**
+    ```bash
+    source install/setup.bash
+    ```
+
+---
+
+## 🎮 Usage Guide
+
+### 1. Auto Mapping (Exploration)
+Drop the robot into the unknown. It will scan, move, and map continuously until the area is fully explored.
+
 ```bash
-# Create workspace
-mkdir -p ~/ros2_ws/src
-cd ~/ros2_ws/src
-
-# Clone repository
-git clone https://github.com/Ojas-Thombare/R2-D2-Autonomous-Cleaning-Robot.git
-cd ..
-
-# Install dependencies
-rosdep install --from-paths src --ignore-src -r -y
-
-# Build workspace
-colcon build --symlink-install
-
-# Source workspace
-source install/setup.bash
+ros2 launch r2d2_autonomy autonomy.launch.py
 ```
+> **Tip**: Once the map is complete, save it using:
+> ```bash
+> ros2 run nav2_map_server map_saver_cli -f ~/dev_ws/src/R2-D2/r2d2_navigation/maps/my_map
+> ```
 
-## 🚀 Usage
+### 2. Auto Cleaning (Coverage)
+Use the saved map to perform a cleaning run. The robot identifies rooms and cleans them one by one.
 
-### 1. Gazebo Simulation
-Launch the robot in Gazebo simulation:
 ```bash
-ros2 launch r2d2_gazebo gazebo.launch.py
-```
-
-Optional parameters:
-```bash
-ros2 launch r2d2_gazebo gazebo.launch.py world:=home.sdf x:=2.5 y:=1.5 yaw:=-1.5707
-```
-
-### 2. SLAM Mapping
-Create a map of the environment:
-```bash
-# Launch mapping with RViz
-ros2 launch r2d2_navigation mapping.launch.py
-
-# Drive robot with keyboard (in new terminal)
-ros2 run teleop_twist_keyboard teleop_twist_keyboard
-
-# Save map when done
-ros2 run nav2_map_server map_saver_cli -f ~/maps/my_map
-```
-
-### 3. Autonomous Navigation
-Navigate autonomously using the saved map:
-```bash
-ros2 launch r2d2_navigation navigation.launch.py
-```
-Use RViz to set navigation goals with "2D Goal Pose" tool.
-
-### 4. Localization Only
-Localize robot on existing map:
-```bash
-ros2 launch r2d2_navigation localization.launch.py
-```
-
-### 5. Autonomous Exploration
-Explore unknown environment automatically:
-```bash
-# Start Gazebo
-ros2 launch r2d2_gazebo gazebo.launch.py
-
-# Start mapping (in new terminal)
-ros2 launch r2d2_navigation mapping.launch.py
-
-# Start frontier explorer (in new terminal)
-ros2 run r2d2_autonomy frontier_explorer
-```
-
-### 6. Coverage Cleaning
-Systematic area cleaning:
-```bash
-# Launch cleaning mode
 ros2 launch r2d2_autonomy cleaning.launch.py
 ```
 
-## 📊 Performance
-
-- **Max Linear Velocity**: 1.0 m/s
-- **Max Angular Velocity**: 1.5 rad/s
-- **Navigation Speed**: 0.8 m/s
-- **Lidar Update Rate**: 100 Hz
-- **Lidar Range**: 0.12m - 10.0m, 360 samples
-- **Odometry Frequency**: 50 Hz
-
-## 🎮 Keyboard Teleop Controls
-
-```
-Moving around:
-   u    i    o
-   j    k    l
-   m    ,    .
-
-q/z : increase/decrease max speeds by 10%
-w/x : increase/decrease only linear speed by 10%
-e/c : increase/decrease only angular speed by 10%
+### 3. Manual Control
+Just want to drive? Launch the standard navigation stack.
+```bash
+ros2 launch r2d2_navigation navigation.launch.py
 ```
 
-## 📁 Project Structure
+---
 
-```
+## 🤖 Robot Specification
+
+| Component | Spec | Note |
+| :--- | :--- | :--- |
+| **Drive Type** | Differential Drive | Two main wheels + caster |
+| **Max Speed** | 0.8 m/s | Configurable in `navigation.yaml` |
+| **Lidar** | 360° | 100Hz update, 10m range |
+| **IMU** | 6-DOF | 50Hz update rate |
+| **Camera** | VGA | 640x480 @ 20fps |
+
+---
+
+## 📂 Project Structure
+
+```bash
 R2-D2/
-├── r2d2_description/      # Robot URDF models and meshes
-│   ├── urdf/              # URDF/Xacro files
-│   ├── meshes/            # 3D models (visual & collision)
-│   ├── rviz/              # RViz configurations
-│   └── launch/            # Display launch files
-├── r2d2_gazebo/           # Gazebo simulation
-│   ├── worlds/            # SDF world files
-│   ├── models/            # Custom Gazebo models
-│   └── launch/            # Gazebo launch files
-├── r2d2_navigation/       # Navigation stack
-│   ├── config/            # Nav2 & SLAM parameters
-│   ├── maps/              # Saved maps
-│   ├── rviz/              # Navigation RViz configs
-│   └── launch/            # Navigation launch files
-├── r2d2_autonomy/         # Autonomous behaviors
-│   ├── r2d2_autonomy/     # Python modules
-│   ├── rviz/              # Autonomy RViz configs
-│   └── launch/            # Autonomy launch files
-└── media/                 # Documentation images/videos
+├── media/                  # Screenshots and demo videos
+├── r2d2_autonomy/          # [CORE] Autonomy Logic
+│   ├── coverage_planner.py # Room cleaning node
+│   └── frontier_explorer.py# Map exploration node
+├── r2d2_description/       # Robot Visuals (URDF/Meshes)
+├── r2d2_gazebo/            # Simulation Worlds
+└── r2d2_navigation/        # Nav2 Configuration
 ```
 
-## 🔧 Configuration Files
-
-- **AMCL Localization**: `r2d2_navigation/config/amcl_localization.yaml`
-- **Navigation**: `r2d2_navigation/config/navigation.yaml`
-- **SLAM Toolbox**: `r2d2_navigation/config/slam_toolbox_mapping.yaml`
-- **EKF**: `r2d2_navigation/config/ekf.yaml`
-
-## 🐛 Troubleshooting
-
-**Robot not visible in RViz:**
-- Check TF tree: `ros2 run tf2_tools view_frames`
-- Verify all nodes running: `ros2 node list`
-
-**Navigation not working:**
-- Ensure initial pose is set in RViz (2D Pose Estimate)
-- Check AMCL particle cloud is visible
-- Verify map is loaded: `ros2 topic echo /map --once`
-
-**Lidar not showing:**
-- Check scan topic: `ros2 topic echo /scan --once`
-- Verify lidar link in TF tree
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit pull requests or open issues.
+---
 
 ## 📄 License
-
-This project is licensed under the Apache License 2.0 - see the LICENSE file for details.
+This project is licensed under the **Apache-2.0 License**.
 
 ## 👨‍💻 Author
+**Ojas**
 
-**Ojas Thombare**
+---
 
-## 🙏 Acknowledgments
-
-- ROS 2 Navigation Stack (Nav2)
-- SLAM Toolbox
-- Gazebo Simulator
-- Open Robotics
+*Built with ❤️ using ROS 2 Jazzy and Gazebo Harmonic.*
