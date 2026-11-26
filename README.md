@@ -28,6 +28,10 @@ In RViz, green lines show planned sweeps, orange lines show row connectors, and 
 Visited 46/46 cleaning waypoints; 0 had no Nav2 path
 ```
 
+### RViz camera
+
+Open **Views → Current View** and use **TopDownOrtho** with **Target Frame** set to **Fixed Frame**. Start with X = 0, Y = 0, and Scale = 55. Zoom out until all four walls fit. The side-by-side Gazebo and RViz layout shows the robot moving and the current path at the same time.
+
 ## How it works
 
 | Stage | Implementation |
@@ -38,6 +42,16 @@ Visited 46/46 cleaning waypoints; 0 had no Nav2 path
 | Handle interruptions | The square-room executor can cancel, wait for localization to settle, and replan the current leg. Retries are bounded. |
 
 One failure took several runs to isolate. A path for the next sweep could start at a cached pose, leaving Nav2 with no usable points near the robot. The executor now waits for a fresh full TF chain. It also evaluates AMCL corrections at the robot's position so a heading correction does not inflate the measured position jump at distant corners.
+
+## Validation
+
+| Scenario | Result |
+| --- | --- |
+| Empty square room in Gazebo | 46/46 waypoints reached in two runs |
+| Planned coverage pattern | 23 sweeps with 22 row connectors |
+| Furnished rooms | Experimental |
+
+To watch waypoint completion from a second sourced terminal, run `ros2 topic echo /cleaning_progress`. The percentage tracks waypoints reached. Measuring floor coverage requires the robot's recorded trajectory and cleaning footprint.
 
 ## Explore and test your own map
 
