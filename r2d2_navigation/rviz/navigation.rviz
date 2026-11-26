@@ -491,7 +491,7 @@ Visualization Manager:
         Durability Policy: Volatile
         History Policy: Keep Last
         Reliability Policy: Reliable
-        Value: /explore/frontiers
+        Value: /frontiers
       Value: true
   Enabled: true
   Global Options:
@@ -539,26 +539,13 @@ Visualization Manager:
   Value: true
   Views:
     Current:
-      Class: rviz_default_plugins/Orbit
-      Distance: 12.234578132629395
-      Enable Stereo Rendering:
-        Stereo Eye Separation: 0.05999999865889549
-        Stereo Focal Distance: 1
-        Swap Stereo Eyes: false
-        Value: false
-      Focal Point:
-        X: 1.020715594291687
-        Y: -6.16179895401001
-        Z: 1.6954073905944824
-      Focal Shape Fixed Size: true
-      Focal Shape Size: 0.05000000074505806
-      Invert Z Axis: false
-      Name: Current View
-      Near Clip Distance: 0.009999999776482582
-      Pitch: 1.139797568321228
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: TopDownOrtho
+      Scale: 70
       Target Frame: <Fixed Frame>
-      Value: Orbit (rviz)
-      Yaw: 3.120405673980713
+      X: 0
+      Y: 0
+      Angle: 0
     Saved: ~
 Window Geometry:
   Camera:

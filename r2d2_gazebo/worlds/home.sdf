@@ -189,6 +189,7 @@
     <include>
       <uri>model://kitchencountertop</uri>
       <name>kitchen_island</name>
+      <static>true</static>
       <pose>0.26 1.37 0 0 0 1.57</pose>
     </include>
 
@@ -213,6 +214,7 @@
     <include>
       <uri>model://sofa</uri>
       <name>sofa_main</name>
+      <static>true</static>
       <pose>-2.32 -4.25 0 0 0 1.57</pose>
     </include>
 
@@ -220,6 +222,7 @@
     <include>
       <uri>model://sofa</uri>
       <name>sofa_second</name>
+      <static>true</static>
       <pose>-4.41 -2.61 0 0 0 -0.02</pose>
     </include>
 
@@ -227,6 +230,7 @@
     <include>
       <uri>model://coffeetable</uri>
       <name>coffee_table</name>
+      <static>true</static>
       <pose>-2.14 -2.66 0 0 0 0</pose>
     </include>
 

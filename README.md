@@ -1,125 +1,75 @@
-# R2-D2 Autonomous Cleaning & Exploration Robot
+# R2-D2 Autonomous Cleaning Robot
 
-[![ROS 2](https://img.shields.io/badge/ROS2-Jazzy-22314E?style=flat&logo=ros&logoColor=white)](https://docs.ros.org/en/jazzy/)
-[![Gazebo](https://img.shields.io/badge/Gazebo-Harmonic-FF6D00?style=flat&logo=gazebo&logoColor=white)](https://gazebosim.org/home)
-[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
+A simulated differential-drive robot that explores indoor spaces, builds a LiDAR map, and follows a room-by-room cleaning route. Built with ROS 2 Jazzy, Nav2, Python, and Gazebo Harmonic.
 
-An autonomous robot capable of **self-exploring unknown environments** and **performing systematic room cleaning**.
+**Square-room result:** 46/46 waypoints reached in two Gazebo runs. The result measures waypoint completion. Physical cleaning and floor-area coverage have yet to be measured.
 
----
+![Generated square-room coverage plan showing green sweep rows and orange connectors](media/square_room_coverage.png)
 
-## ✅ Progress Tracking
+## Run the square-room demo
 
-| Feature | Status | Description |
-| :--- | :---: | :--- |
-| **Simulation** | ✅ Done | Robot model & physics in Gazebo Harmonic. |
-| **Mapping** | ✅ Done | SLAM Toolbox integration. |
-| **Navigation** | ✅ Done | Nav2 Stack (Path Planning & Obstacle Avoidance). |
-| **Auto Mapping** | ✅ Done | Frontier Exploration (OpenCV based). |
-| **Auto Cleaning** | 🚧 In Progress | Room Segmentation & Zigzag Plan (Code Logic Ready). |
-
-### 🔮 Future Work
-- [ ] Refine Coverage Path Planning algorithm.
-- [ ] Add 3D Vision support.
-- [ ] Implement Docking & Auto-Charging.
-
----
-
-## 🚀 How to Run (Demo)
-
-### 1. Robot Visualization
-View the robot model and sensor configuration.
-```bash
-ros2 launch r2d2_description display.launch.py
-```
-<img src="media/gazebo.png" width="100%" alt="Gazebo Simulation">
-
-**📂 About this:**
-- **Package**: `r2d2_description`
-- **File**: `urdf/cleaner_robot.urdf.xacro`
-- **Details**: Defines the robot chassis, wheels, lidar, and camera joints.
-
----
-
-### 2. Manual Mapping (SLAM)
-Drive the robot manually to create a map of the house.
-```bash
-ros2 launch r2d2_navigation mapping.launch.py
-```
-<img src="media/mapping.png" width="100%" alt="SLAM Mapping">
-
-**📂 About this:**
-- **Package**: `r2d2_navigation`
-- **Tech**: Uses `slam_toolbox` (Async Mode).
-- **Goal**: Generates a 2D Occupancy Grid map of the environment.
-
----
-
-### 3. Autonomous Navigation
-Give the robot a "Goal Pose" in RViz, and it will drive there automatically.
-```bash
-ros2 launch r2d2_navigation navigation.launch.py
-```
-<img src="media/navigation.png" width="100%" alt="Navigation">
-
-**📂 About this:**
-- **Package**: `r2d2_navigation`
-- **Tech**: **Nav2 Stack** (AMCL + MPPI Controller).
-- **Details**: Uses `nav2_params.yaml` to configure costmaps and behavior trees.
-
----
-
-### 4. Auto Mapping (Frontier Exploration)
-The robot explores the unknown house **by itself** until the map is complete.
-```bash
-# 1. Launch Complete Autonomy Stack
-ros2 launch r2d2_autonomy autonomy.launch.py
-
-# OR (If simulation is already running)
-
-# 2. Run Frontier Explorer Node
-ros2 run r2d2_autonomy frontier_explorer
-```
-<img src="media/auto_mapping.gif" width="100%" alt="Auto Mapping">
-
-**📂 About this:**
-- **Package**: `r2d2_autonomy`
-- **Code**: `frontier_explorer.py`
-- **Logic**: Uses **OpenCV** to find "frontiers" (edges between known & unknown space) and sends Nav2 goals to them.
-
----
-
-### 5. Auto Cleaning (Coverage)
-The robot systematically cleans the mapped house room-by-room.
-```bash
-ros2 launch r2d2_autonomy cleaning.launch.py
-```
-*(Demo GIF Coming Soon)*
-
-**📂 About this:**
-- **Package**: `r2d2_autonomy`
-- **Code**: `coverage_planner.py`
-- **Logic**:
-    1.  **Segment Map**: Breaks map into Rooms.
-    2.  **Zigzag Path**: Generates a Boustrophedon path to cover every inch.
-
----
-
-## 📥 Installation
+Use Ubuntu 24.04 with ROS 2 Jazzy, Gazebo Harmonic, `colcon`, and an initialized `rosdep`.
 
 ```bash
-# 1. Clone
+source /opt/ros/jazzy/setup.bash
 mkdir -p ~/dev_ws/src
 cd ~/dev_ws/src
 git clone https://github.com/Ojas-Thombare/R2-D2-Autonomous-Cleaning-Robot.git
-
-# 2. Install
 cd ~/dev_ws
-rosdep install --from-paths src --ignore-src -r -y
-
-# 3. Build provided packages
-colcon build --packages-select r2d2_description r2d2_gazebo r2d2_navigation r2d2_autonomy
-
-# 4. Source
+rosdep install --from-paths src/R2-D2-Autonomous-Cleaning-Robot --ignore-src -r -y
+colcon build --packages-up-to r2d2_autonomy --symlink-install
 source install/setup.bash
+ros2 launch r2d2_autonomy cleaning.launch.py
 ```
+
+In RViz, green lines show planned sweeps, orange lines show row connectors, and blue shows the active path. The executor prints the final count:
+
+```text
+Visited 46/46 cleaning waypoints; 0 had no Nav2 path
+```
+
+## How it works
+
+| Stage | Implementation |
+| --- | --- |
+| Explore and map | An OpenCV frontier detector finds boundaries between free and unknown cells. Nav2 drives to selected frontiers while SLAM Toolbox builds the map. |
+| Plan coverage | A Python planner segments the occupancy grid into room regions and alternates the direction of each sweep. |
+| Localize and drive | AMCL localizes the robot. The square-room demo builds straight legs from fresh TF poses and follows them with Nav2 Regulated Pure Pursuit and collision checking. Other maps request paths from Nav2. |
+| Handle interruptions | The square-room executor can cancel, wait for localization to settle, and replan the current leg. Retries are bounded. |
+
+One failure took several runs to isolate. A path for the next sweep could start at a cached pose, leaving Nav2 with no usable points near the robot. The executor now waits for a fresh full TF chain. It also evaluates AMCL corrections at the robot's position so a heading correction does not inflate the measured position jump at distant corners.
+
+## Explore and test your own map
+
+```bash
+ros2 launch r2d2_autonomy autonomy.launch.py
+```
+
+![Frontier exploration in Gazebo and RViz](media/auto_mapping.gif)
+
+Save the map from a second sourced terminal while mapping is running:
+
+```bash
+ros2 run nav2_map_server map_saver_cli -f "$PWD/r2d2_map"
+```
+
+Stop the mapping launch, then use the matching world, saved map, and initial pose:
+
+```bash
+ros2 launch r2d2_autonomy cleaning.launch.py world:=home.sdf map:="$PWD/r2d2_map.yaml"
+```
+
+The square room is the verified cleaning demo. Furnished-room cleaning remains experimental. Use `initial_pose_x`, `initial_pose_y`, and `initial_pose_yaw` if the saved map uses a different origin. Inspect `/cleaning_progress` for waypoint progress and run `ros2 run tf2_ros tf2_echo map base_footprint` to check localization.
+
+Other launch entry points include `r2d2_description display.launch.py` for the robot model, `r2d2_navigation mapping.launch.py` for manual mapping, and `r2d2_navigation navigation.launch.py` for sending navigation goals in RViz.
+
+## Source and credits
+
+- [r2d2_autonomy](r2d2_autonomy) — exploration, room segmentation, coverage planning, and execution
+- [r2d2_navigation](r2d2_navigation) — Nav2, AMCL, SLAM, and saved maps
+- [r2d2_gazebo](r2d2_gazebo) and [r2d2_description](r2d2_description) — simulation worlds and robot model
+- The square-room world comes from [Nova-Bot](https://github.com/Ojas-Thombare/nova-bot). The sweep pattern draws on [boustrophedon coverage planning](https://publications.ri.cmu.edu/coverage-path-planning-the-boustrophedon-decomposition).
+
+If you try the demo, open an issue with your results or star the repository to follow its progress.
+
+[Apache 2.0](LICENSE)
