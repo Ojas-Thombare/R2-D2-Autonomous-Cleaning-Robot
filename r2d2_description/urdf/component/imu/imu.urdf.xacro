@@ -15,14 +15,7 @@
                 </geometry>
             </visual>
             
-            <!-- Collision - Optimized STL -->
-            <collision>
-                <origin xyz="0 0 0" rpy="0 0 0"/>
-                <geometry>
-                    <mesh filename="package://r2d2_description/meshes/collision/imu/imu.stl" 
-                          scale="1.0 1.0 1.0"/>
-                </geometry>
-            </collision>
+            <!-- Covered by the chassis collision envelope. -->
             
             <!-- Inertial - Very light -->
             <inertial>

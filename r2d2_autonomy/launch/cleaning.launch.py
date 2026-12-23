@@ -60,6 +60,19 @@ def generate_launch_description():
         'initial_pose_yaw', default_value='-1.5707',
         description='Robot initial yaw in map frame (radians)')
 
+    declare_spawn_z = DeclareLaunchArgument(
+        'spawn_z', default_value='0.15', description='Robot spawn height in Gazebo')
+    declare_nav2_params = DeclareLaunchArgument(
+        'nav2_params_file',
+        default_value=os.path.join(pkg_r2d2_navigation, 'config', 'navigation.yaml'),
+        description='Base Nav2 configuration before cleaning-specific overrides')
+    declare_rviz_config = DeclareLaunchArgument(
+        'rviz_config',
+        default_value=os.path.join(pkg_r2d2_autonomy, 'rviz', 'cleaning.rviz'),
+        description='Cleaning RViz configuration')
+    declare_skip_on_failure = DeclareLaunchArgument(
+        'skip_on_failure', default_value='false',
+        description='Continue cleaning after a failed waypoint')
     square_room = EqualsSubstitution(LaunchConfiguration('world'), 'square_room.sdf')
     declare_square_map = DeclareLaunchArgument(
         'map', default_value=os.path.join(pkg_r2d2_navigation, 'maps', 'square_room.yaml'),
@@ -90,6 +103,7 @@ def generate_launch_description():
             'world':        world,
             'x': initial_pose_x,
             'y': initial_pose_y,
+            'z': LaunchConfiguration('spawn_z'),
             'yaw': initial_pose_yaw,
             'use_rviz':     'false',       # we launch our own RViz
         }.items()
@@ -118,7 +132,7 @@ def generate_launch_description():
 
     # ── 3. Nav2 navigation ─────────────────────────────────────────────────
     nav2_params = RewrittenYaml(
-        source_file=os.path.join(pkg_r2d2_navigation, 'config', 'navigation.yaml'),
+        source_file=LaunchConfiguration('nav2_params_file'),
         param_rewrites={
             'controller_server.ros__parameters.FollowPath.plugin':
                 'nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController',
@@ -157,8 +171,7 @@ def generate_launch_description():
     )
 
     # ── 4. RViz ────────────────────────────────────────────────────────────
-    rviz_config = os.path.join(
-        pkg_r2d2_autonomy, 'rviz', 'cleaning.rviz')
+    rviz_config = LaunchConfiguration('rviz_config')
 
     rviz_node = Node(
         package='rviz2',
@@ -193,7 +206,8 @@ def generate_launch_description():
                     EqualsSubstitution(map_yaml, os.path.join(
                         pkg_r2d2_navigation, 'maps', 'square_room.yaml')),
                     'false'), value_type=bool),
-            'skip_on_failure':    False,
+            'skip_on_failure':    ParameterValue(
+                LaunchConfiguration('skip_on_failure'), value_type=bool),
         }]
     )
 
@@ -204,6 +218,10 @@ def generate_launch_description():
         declare_init_x,
         declare_init_y,
         declare_init_yaw,
+        declare_spawn_z,
+        declare_nav2_params,
+        declare_rviz_config,
+        declare_skip_on_failure,
         declare_square_map,
         declare_other_map,
         declare_waypoint_timeout,

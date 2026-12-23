@@ -312,7 +312,32 @@ class CoverageExecutor(Node):
             self.square_plan_pub.publish(path)
         self.get_logger().info(
             f'Following Nav2 path to waypoint {index} at ({waypoint.x:.2f}, {waypoint.y:.2f})')
-        return self._follow_path(path)
+        # A new ultrasonic obstacle can appear after this leg was planned.
+        # FollowPath does not run Nav2's NavigateToPose replanning tree.
+        # Request one fresh plan on failure, including for straight demo legs.
+        stalled = None
+        try:
+            if self._follow_path(path):
+                return True
+        except WaypointStalled as exc:
+            stalled = exc
+
+        self._check_localization()
+        goal.header.stamp = self.navigator.get_clock().now().to_msg()
+        alternate = self.navigator.getPath(PoseStamped(), goal)
+        if alternate is None or not alternate.poses:
+            self.get_logger().warning(
+                f'Waypoint {index}: no path on updated costmap after failed leg')
+            if stalled is not None:
+                raise stalled
+            return None
+
+        self._check_localization()
+        if self.square_room_straight_paths:
+            self.square_plan_pub.publish(alternate)
+        self.get_logger().info(
+            f'Waypoint {index}: following one replanned path from updated costmap')
+        return self._follow_path(alternate)
 
     def _wait_for_stable_localization(self):
         deadline = time.monotonic() + 8.0

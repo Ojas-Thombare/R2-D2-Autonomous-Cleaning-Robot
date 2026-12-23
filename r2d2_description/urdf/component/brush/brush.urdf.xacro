@@ -12,12 +12,7 @@
         </geometry>
       </visual>
 
-      <collision>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://r2d2_description/meshes/collision/brush/brush_${prefix}.stl"/>
-        </geometry>
-      </collision>
+      <!-- Covered by the chassis collision envelope. -->
 
       <xacro:cylinder_inertia m="${brush_mass}" r="${brush_radius}" h="0.01"/>
     </link>

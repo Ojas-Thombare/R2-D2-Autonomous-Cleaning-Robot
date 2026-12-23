@@ -12,12 +12,7 @@
         </geometry>
       </visual>
 
-      <collision>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://r2d2_description/meshes/collision/camera/camera.stl"/>
-        </geometry>
-      </collision>
+      <!-- Covered by the chassis collision envelope. -->
 
       <xacro:box_inertia m="${camera_mass}" l="0.02" w="0.03" h="0.02"/>
     </link>
@@ -35,7 +30,7 @@
     <joint name="camera_optical_joint" type="fixed">
       <parent link="camera_link"/>
       <child link="camera_optical_link"/>
-      <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+      <origin xyz="0.009 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
     </joint>
 
   </xacro:macro>

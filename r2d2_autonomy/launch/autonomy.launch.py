@@ -5,6 +5,7 @@ from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 from ament_index_python.packages import get_package_share_directory
 
 def generate_launch_description():
@@ -33,6 +34,16 @@ def generate_launch_description():
         description='World file name e.g. home.sdf or empty.sdf'
     )
 
+    # Keep the original defaults for the existing demo worlds.
+    spawn_defaults = {'x': '2.5', 'y': '1.5', 'z': '0.15', 'yaw': '-1.5707'}
+    spawn_args = [DeclareLaunchArgument(key, default_value=value)
+                  for key, value in spawn_defaults.items()]
+    declare_nav2_params = DeclareLaunchArgument(
+        'nav2_params_file',
+        default_value=os.path.join(pkg_r2d2_navigation, 'config', 'navigation.yaml'),
+        description='Navigation configuration for the selected world'
+    )
+
     # 1. Simulation (Gazebo + Robot)
     gazebo_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -41,7 +52,8 @@ def generate_launch_description():
         launch_arguments={
             'use_sim_time': use_sim_time,
             'world': world,
-            'use_rviz': 'false'
+            'use_rviz': 'false',
+            **{key: LaunchConfiguration(key) for key in spawn_defaults}
         }.items()
     )
 
@@ -58,7 +70,7 @@ def generate_launch_description():
     )
 
     # 3. Navigation2 (Path Planning, Control) - No AMCL/MapServer
-    nav2_params_file = os.path.join(pkg_r2d2_navigation, 'config', 'navigation.yaml')
+    nav2_params_file = LaunchConfiguration('nav2_params_file')
     nav2_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(pkg_nav2_bringup, 'launch', 'navigation_launch.py')
@@ -70,7 +82,12 @@ def generate_launch_description():
     )
 
     # 4. Visualization (RViz)
-    rviz_config = os.path.join(pkg_r2d2_navigation, 'rviz', 'navigation.rviz')
+    declare_rviz_config = DeclareLaunchArgument(
+        'rviz_config',
+        default_value=os.path.join(pkg_r2d2_navigation, 'rviz', 'navigation.rviz'),
+        description='RViz display and camera configuration'
+    )
+    rviz_config = LaunchConfiguration('rviz_config')
     rviz_node = Node(
         package='rviz2',
         executable='rviz2',
@@ -81,6 +98,7 @@ def generate_launch_description():
         output='screen'
     )
 
+    declare_known_free_goals = DeclareLaunchArgument('known_free_goals', default_value='false')
     # 5. Frontier Explorer — delayed 15 s to let Nav2 + SLAM fully initialise
     frontier_explorer_node = Node(
         package='r2d2_autonomy',
@@ -88,6 +106,7 @@ def generate_launch_description():
         output='screen',
         parameters=[{
             'use_sim_time': use_sim_time,
+            'known_free_goals': ParameterValue(LaunchConfiguration('known_free_goals'), value_type=bool),
             'completion_threshold': 0.05,
             'stagnation_limit': 8,
             'navigation_timeout_s': 60.0,
@@ -97,7 +116,11 @@ def generate_launch_description():
     return LaunchDescription([
         declare_use_sim_time,
         declare_world,
+        declare_known_free_goals,
         declare_use_rviz,
+        declare_rviz_config,
+        *spawn_args,
+        declare_nav2_params,
         GroupAction(actions=[gazebo_launch]),
         slam_launch,
         nav2_launch,

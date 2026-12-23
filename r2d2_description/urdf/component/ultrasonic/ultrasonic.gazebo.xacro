@@ -21,6 +21,8 @@
         <update_rate>10</update_rate>
         <always_on>true</always_on>
         <topic>${prefix}_ultrasonic</topic>
+        <gz_frame_id>${prefix}_ultrasonic_link</gz_frame_id>
+        <ignition_frame_id>${prefix}_ultrasonic_link</ignition_frame_id>
         
         <lidar>
           <scan>

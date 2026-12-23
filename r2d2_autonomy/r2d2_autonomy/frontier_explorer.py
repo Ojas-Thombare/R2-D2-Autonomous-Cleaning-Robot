@@ -16,11 +16,58 @@ import cv2
 import math
 import time
 
+def observation_points(grid, resolution, reach=0.6):
+    """Sample known free cells near a free/unknown boundary.
+
+    Avoid selecting occupied cells or unknown space behind walls. The planner
+    and controller still check the complete footprint and route.
+    """
+    free = grid == 0
+    unknown = (grid == -1).astype(np.uint8)
+    cross = cv2.getStructuringElement(cv2.MORPH_CROSS, (3, 3))
+    boundary = free & (cv2.dilate(unknown, cross) != 0)
+    if not boundary.any():
+        return []
+    distance = cv2.distanceTransform((~boundary).astype(np.uint8),
+                                     cv2.DIST_L2, 5) * resolution
+    clearance = cv2.distanceTransform((grid < 50).astype(np.uint8),
+                                      cv2.DIST_L2, 5) * resolution
+    valid = free & (distance <= reach) & (clearance >= .27)
+    # Multiple spaced viewpoints per boundary instead of one contour centroid.
+    stride = max(1, round(.35 / resolution))
+    result = []
+    for y in range(0, grid.shape[0], stride):
+        for x in range(0, grid.shape[1], stride):
+            ys, xs = np.where(valid[y:y+stride, x:x+stride])
+            if not len(xs):
+                continue
+            ys, xs = ys+y, xs+x
+            # Prefer a point slightly back from the boundary.
+            idx = np.argmin(abs(distance[ys, xs] - .30))
+            cy, cx = int(ys[idx]), int(xs[idx])
+            # Verify the nearest frontier is visible through known free cells.
+            rad = max(1, math.ceil(reach/resolution))
+            y0, x0 = max(0, cy-rad), max(0, cx-rad)
+            by, bx = np.where(boundary[y0:cy+rad+1, x0:cx+rad+1])
+            if not len(bx):
+                continue
+            by, bx = by+y0, bx+x0
+            nearest = np.argmin((by-cy)**2 + (bx-cx)**2)
+            n = max(abs(int(by[nearest])-cy), abs(int(bx[nearest])-cx)) + 1
+            line_y = np.rint(np.linspace(cy, by[nearest], n)).astype(int)
+            line_x = np.rint(np.linspace(cx, bx[nearest], n)).astype(int)
+            if free[line_y, line_x].all():
+                result.append((cx, cy, int(len(xs))))
+    return result
+
+
 class FrontierExplorer(Node):
     def __init__(self):
         super().__init__('frontier_explorer')
         self.get_logger().info("Frontier Explorer Node Started — v2 (Improved)")
 
+        self.declare_parameter('known_free_goals', False)
+        self.known_free_goals = self.get_parameter('known_free_goals').value
         self.declare_parameter('completion_threshold', 0.05)
         self.declare_parameter('stagnation_limit', 8)
         self.declare_parameter('navigation_timeout_s', 60.0)
@@ -47,7 +94,7 @@ class FrontierExplorer(Node):
 
         # ── Tunable Parameters ──────────────────────────────────────────────
         self.blacklist            = []    # list of (x, y)
-        self.blacklist_radius     = 0.5   # m — radius around blacklisted point
+        self.blacklist_radius     = 0.25 if self.known_free_goals else 0.5   # m — radius around blacklisted point
         self.robot_radius_ignore  = 0.4   # m — skip frontiers closer than this
         self.min_frontier_size    = 5     # px — minimum contour length
 
@@ -183,7 +230,7 @@ class FrontierExplorer(Node):
 
                 if self._stagnation_count >= self.stagnation_limit:
                     self.get_logger().info(
-                        "Stagnation limit reached. Exploration complete! ✅"
+                        "Stagnation limit reached. Mapping stopped; inspect unknown areas."
                     )
                     break
             else:
@@ -212,7 +259,7 @@ class FrontierExplorer(Node):
                     continue
                 else:
                     self.get_logger().info(
-                        "No reachable frontiers after retries. Exploration complete! ✅"
+                        "No additional frontier goals found after retries. Mapping stopped; inspect unknown areas."
                     )
                     break
 
@@ -285,6 +332,13 @@ class FrontierExplorer(Node):
         origin_y = self.map_info.origin.position.y
         
         grid = np.array(self.map_data, dtype=np.int8).reshape((height, width))
+
+        if self.known_free_goals:
+            points = observation_points(grid, resolution, reach=.6 + .1*(dilation_iter-1))
+            return [(origin_x + (x+.5)*resolution, origin_y + (y+.5)*resolution, size)
+                    for x, y, size in points
+                    if not self.is_blacklisted(origin_x+(x+.5)*resolution,
+                                               origin_y+(y+.5)*resolution)]
 
         unknown_mask = (grid == -1).astype(np.uint8) * 255
 
@@ -472,12 +526,15 @@ class FrontierExplorer(Node):
                         self._wait_for_map_update(timeout=6.0)
                     if target_debug:
                         self.blacklist.append((target_debug[0], target_debug[1]))
-                    return True
+                    return result == TaskResult.SUCCEEDED
 
         # Step 3: Deep cell-level recovery
         self.get_logger().info(
             "Recovery: falling back to direct unexplored-cell navigation..."
         )
+        if self.known_free_goals:
+            # Do not bypass the free-space checks during recovery.
+            return False
         goal = self._find_unexplored_target(robot_pos)
         if goal:
             result = self._navigate_to_pose(goal)
@@ -597,7 +654,7 @@ class FrontierExplorer(Node):
         start_pose.pose.orientation.w = 1.0
 
         scored_candidates = []
-        top_n = min(10, len(candidates))   # ← was 5, now 10
+        top_n = min(24 if self.known_free_goals else 10, len(candidates))   # ← was 5, now 10
 
         for fx, fy, size, euc_dist in candidates[:top_n]:
             if euc_dist < self.robot_radius_ignore:
@@ -613,7 +670,7 @@ class FrontierExplorer(Node):
             path = self.navigator.getPath(start_pose, goal_pose)
 
             # Spiral nudge if direct path fails
-            if not path:
+            if not path and not self.known_free_goals:
                 path, fx, fy = self._try_nudge(start_pose, fx, fy)
 
             if path:

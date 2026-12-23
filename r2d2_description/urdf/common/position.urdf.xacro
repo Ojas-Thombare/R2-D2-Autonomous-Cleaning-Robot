@@ -45,9 +45,9 @@
   <!-- Lidar Positioning Options -->
   <xacro:property name="lidar_x" value="0.142"/>
   <xacro:property name="lidar_y" value="0.0"/>
-  <xacro:property name="lidar_z" value="0.0365"/>
+  <xacro:property name="lidar_z" value="0.057"/>
   <xacro:property name="lidar_roll" value="0"/>
-  <xacro:property name="lidar_pitch" value="0.00872665"/>
+  <xacro:property name="lidar_pitch" value="0"/>
   <xacro:property name="lidar_yaw" value="0"/>
 
   <!-- Lidar Origin Macro -->
@@ -82,7 +82,7 @@
   <!-- Free Wheel Positioning Options -->
   <xacro:property name="free_wheel_x" value="0.24"/>
   <xacro:property name="free_wheel_y" value="0.0"/>
-  <xacro:property name="free_wheel_z" value="-0.045"/>
+  <xacro:property name="free_wheel_z" value="${wheel_offset_z - wheel_radius + free_wheel_radius + 0.001}"/>
   <xacro:property name="free_wheel_roll" value="0"/>
   <xacro:property name="free_wheel_pitch" value="0"/>
   <xacro:property name="free_wheel_yaw" value="0"/>

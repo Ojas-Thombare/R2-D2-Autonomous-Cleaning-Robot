@@ -20,7 +20,7 @@ setup(
     maintainer='ojas',
     maintainer_email='ojas@todo.todo',
     description='Auto Mapping and Auto Cleaning for R2-D2',
-    license='TODO: License declaration',
+    license='Apache-2.0',
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [

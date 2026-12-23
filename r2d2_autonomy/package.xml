@@ -5,7 +5,7 @@
   <version>0.0.1</version>
   <description>Auto Mapping and Cleaning for R2-D2</description>
   <maintainer email="ojas@todo.todo">ojas</maintainer>
-  <license>TODO: License declaration</license>
+  <license>Apache-2.0</license>
 
   <depend>rclpy</depend>
   <depend>nav2_simple_commander</depend>

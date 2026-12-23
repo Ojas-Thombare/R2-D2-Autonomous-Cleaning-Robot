@@ -12,12 +12,7 @@
         </geometry>
       </visual>
 
-      <collision>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://r2d2_description/meshes/collision/free_wheel/free_wheel_body.stl"/>
-        </geometry>
-      </collision>
+      <!-- Covered by the chassis collision envelope. -->
 
       <xacro:box_inertia m="0.1" l="0.03" w="0.03" h="0.02"/>
     </link>
@@ -41,7 +36,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0"/>
         <geometry>
-          <mesh filename="package://r2d2_description/meshes/collision/free_wheel/free_wheel.stl"/>
+          <sphere radius="${free_wheel_radius}"/>
         </geometry>
       </collision>
 

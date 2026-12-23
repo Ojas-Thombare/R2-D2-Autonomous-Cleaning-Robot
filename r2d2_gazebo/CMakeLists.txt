@@ -8,6 +8,10 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 
+install(PROGRAMS scripts/ultrasonic_normalizer.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 # Install directories
 install(DIRECTORY
   launch

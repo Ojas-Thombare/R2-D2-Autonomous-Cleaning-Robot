@@ -7,7 +7,7 @@
     <joint name="base_joint" type="fixed">
       <parent link="${parent}"/>
       <child link="base_link"/>
-      <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+      <origin xyz="0 0 ${wheel_radius - wheel_offset_z}" rpy="0 0 0"/>
     </joint>
 
     <link name="base_link">
@@ -19,9 +19,9 @@
       </visual>
 
       <collision>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <origin xyz="0.076 0 0.0057" rpy="0 0 0"/>
         <geometry>
-          <mesh filename="package://r2d2_description/meshes/collision/base/base.stl"/>
+          <cylinder radius="0.265" length="0.0932"/>
         </geometry>
       </collision>
 

@@ -5,19 +5,15 @@
     
     <!-- Lidar Link -->
     <link name="lidar_link">
+      <!-- Keep the housing at its mount while the link marks the scan plane. -->
       <visual>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <origin xyz="0 0 -0.0205" rpy="0 0 0"/>
         <geometry>
           <mesh filename="package://r2d2_description/meshes/visual/lidar/lidar.dae"/>
         </geometry>
       </visual>
 
-      <collision>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://r2d2_description/meshes/collision/lidar/lidar.stl"/>
-        </geometry>
-      </collision>
+      <!-- Covered by the chassis collision envelope. -->
 
       <xacro:cylinder_inertia m="${lidar_mass}" r="0.03" h="0.04"/>
     </link>

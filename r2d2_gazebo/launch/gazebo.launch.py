@@ -164,7 +164,17 @@ def generate_launch_description():
         ],
         remappings=[
             ('/world/default/model/cleaner_robot/joint_state', '/joint_states'),
+            ('/left_ultrasonic', '/left_ultrasonic/raw'),
+            ('/right_ultrasonic', '/right_ultrasonic/raw'),
         ]
+    )
+
+    # Normalize Gazebo's no-return value before passing Range data to Nav2.
+    ultrasonic_normalizer_node = Node(
+        package='r2d2_gazebo',
+        executable='ultrasonic_normalizer.py',
+        output='screen',
+        parameters=[{'use_sim_time': LaunchConfiguration('use_sim_time')}],
     )
 
     # Image bridge node for camera
@@ -219,6 +229,7 @@ def generate_launch_description():
         gazebo_launch,
         spawn_robot,
         gz_bridge_node,
+        ultrasonic_normalizer_node,
         gz_image_bridge_node,
         relay_camera_info_node,
         rviz_node

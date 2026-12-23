@@ -8,7 +8,7 @@
   <xacro:property name="base_mass" value="5.0"/>  <!-- Reduced to 5.0 for better acceleration and speed -->
 
   <!-- Wheel properties -->
-  <xacro:property name="wheel_radius" value="0.033"/>
+  <xacro:property name="wheel_radius" value="0.039"/>
   <xacro:property name="wheel_thickness" value="0.025"/>
   <xacro:property name="wheel_mass" value="0.5"/>
 

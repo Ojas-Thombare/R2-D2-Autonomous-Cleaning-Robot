@@ -12,12 +12,7 @@
         </geometry>
       </visual>
 
-      <collision>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://r2d2_description/meshes/collision/uitrasonic_sen/ultrasonic_${prefix}.stl"/>
-        </geometry>
-      </collision>
+      <!-- Covered by the chassis collision envelope. -->
 
       <xacro:box_inertia m="${ultrasonic_mass}" l="0.02" w="0.02" h="0.01"/>
     </link>
