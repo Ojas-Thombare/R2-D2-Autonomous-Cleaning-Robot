@@ -4,6 +4,8 @@
 
 R2-D2 is an autonomous differential-drive cleaning-robot simulation. It explores indoor environments, builds an occupancy map, segments the map into rooms, generates systematic sweep paths, and executes them through Nav2.
 
+**Robot design and development:** [Ojas Thombare](https://github.com/Ojas-Thombare). The custom Blender work includes the front and rear body design, LiDAR mounting, ultrasonic sensor placement, and front camera placement. See [model attribution](r2d2_description/meshes/ATTRIBUTION.md) for reuse and credit information.
+
 ![R2-D2 robot simulated in Gazebo](media/gazebo.png)
 
 ## Demonstrated result
@@ -196,10 +198,26 @@ PYTHONPATH=r2d2_autonomy python3 -m pytest -q r2d2_autonomy/test
 
 ## Credits and license
 
-Developed by [Ojas Thombare](https://github.com/Ojas-Thombare).
+### Author and attribution
+
+**Ojas Thombare** — robot design, custom 3D modelling in Blender, sensor integration, and ROS 2 software development.
+
+The project's original robot design contributions, including custom modifications to existing designs, are credited to Ojas Thombare. The original authors of any third-party components or assets retain their respective rights and credits.
+
+When you redistribute the project code or robot model (including modified versions), retain the applicable license and attribution notices in accordance with their terms. Please also credit the project and link to this repository in public demonstrations, videos, documentation, research and derivative projects that use the model or code.
+
+Suggested credit:
+
+> R2-D2 Autonomous Cleaning Robot — custom 3D model and ROS 2 development by Ojas Thombare. Source: https://github.com/Ojas-Thombare/R2-D2-Autonomous-Cleaning-Robot
+
+For collaboration, model reuse questions, or permission requests outside the existing license terms, contact [Ojas Thombare on GitHub](https://github.com/Ojas-Thombare) or open an issue in this repository. No prior contact is required for uses already permitted by the applicable licenses.
+
+See [NOTICE](NOTICE) and the [robot model attribution file](r2d2_description/meshes/ATTRIBUTION.md).
+
+### Third-party credits
 
 - Square-room world adapted from [Nova-Bot](https://github.com/Ojas-Thombare/nova-bot).
 - Coverage planning inspired by [boustrophedon decomposition](https://publications.ri.cmu.edu/coverage-path-planning-the-boustrophedon-decomposition).
 - Third-party furniture assets retain their original authorship and licensing. See the individual `model.config` files in [r2d2_gazebo/models](r2d2_gazebo/models); some assets carry CC BY or CC BY-NC terms.
 
-The project source code is distributed under [Apache License 2.0](LICENSE), subject to the separate licenses of third-party assets.
+The project source code remains distributed under [Apache License 2.0](LICENSE), subject to the separate licenses of third-party assets. These attribution notices do not change the rights granted by the existing license.
