@@ -4,7 +4,7 @@
 
 R2-D2 is an autonomous differential-drive cleaning-robot simulation. It explores indoor environments, builds an occupancy map, segments the map into rooms, generates systematic sweep paths, and executes them through Nav2.
 
-**Robot design and development:** [Ojas Thombare](https://github.com/Ojas-Thombare). The custom Blender work includes the front and rear body design, LiDAR mounting, ultrasonic sensor placement, and front camera placement. See [model attribution](r2d2_description/meshes/ATTRIBUTION.md) for reuse and credit information.
+**Original 3D robot design:** The entire robot model was designed and modelled from scratch in Blender by [Ojas Thombare](https://github.com/Ojas-Thombare), including the body, mechanical components, sensor housings and sensor placement. It is not a modification of another creator's robot model. See [model attribution](r2d2_description/meshes/ATTRIBUTION.md) for reuse and credit information.
 
 ![R2-D2 robot simulated in Gazebo](media/gazebo.png)
 
@@ -200,15 +200,15 @@ PYTHONPATH=r2d2_autonomy python3 -m pytest -q r2d2_autonomy/test
 
 ### Author and attribution
 
-**Ojas Thombare** — robot design, custom 3D modelling in Blender, sensor integration, and ROS 2 software development.
+**Ojas Thombare** — original robot designer, 3D modeller, sensor integration and ROS 2 software developer.
 
-The project's original robot design contributions, including custom modifications to existing designs, are credited to Ojas Thombare. The original authors of any third-party components or assets retain their respective rights and credits.
+The complete robot model is Ojas Thombare's original work, independently designed and modelled in Blender from scratch. This includes the front and rear body, mechanical components, LiDAR mounting, ultrasonic sensors and front camera placement. The robot model was not copied or adapted from another creator's 3D robot asset. Separate simulation environment and furniture assets retain their respective credits and licenses.
 
 When you redistribute the project code or robot model (including modified versions), retain the applicable license and attribution notices in accordance with their terms. Please also credit the project and link to this repository in public demonstrations, videos, documentation, research and derivative projects that use the model or code.
 
 Suggested credit:
 
-> R2-D2 Autonomous Cleaning Robot — custom 3D model and ROS 2 development by Ojas Thombare. Source: https://github.com/Ojas-Thombare/R2-D2-Autonomous-Cleaning-Robot
+> R2-D2 Autonomous Cleaning Robot — original 3D robot design, Blender model and ROS 2 development by Ojas Thombare. Source: https://github.com/Ojas-Thombare/R2-D2-Autonomous-Cleaning-Robot
 
 For collaboration, model reuse questions, or permission requests outside the existing license terms, contact [Ojas Thombare on GitHub](https://github.com/Ojas-Thombare) or open an issue in this repository. No prior contact is required for uses already permitted by the applicable licenses.
 

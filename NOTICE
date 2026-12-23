@@ -1,16 +1,19 @@
 R2-D2 — Autonomous Cleaning Robot
 
-Copyright Ojas Thombare, for original contributions.
+Copyright Ojas Thombare — original robot design and 3D model, and original software contributions.
 
 Project author: Ojas Thombare
 GitHub: https://github.com/Ojas-Thombare
 Source: https://github.com/Ojas-Thombare/R2-D2-Autonomous-Cleaning-Robot
 
-Original contributions include ROS 2 software development, custom robot
-design and modelling in Blender, front and rear body modifications,
-LiDAR mounting, ultrasonic sensor placement, and front camera placement.
+The entire robot model was independently designed and modelled from
+scratch in Blender by Ojas Thombare, including the front and rear body,
+mechanical components, LiDAR mounting, ultrasonic sensor placement,
+and front camera placement. It is not a modified or reused robot model
+from another creator. Ojas Thombare also developed original ROS 2 software
+and sensor integration for the project.
 
 Preserve applicable attribution notices when redistributing this work or
 derivatives as required by the Apache License 2.0 and any other applicable
-licenses. Third-party components retain their original attributions and
-license terms; this notice does not claim rights over those components.
+licenses. Separate third-party simulation environment and furniture assets
+retain their original attributions and license terms.
